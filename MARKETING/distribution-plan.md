@@ -83,7 +83,7 @@ If one job fails, fix the cause and use "Re-run failed jobs". PyPI does not allo
 ```sh
 git checkout main && git pull
 npx wrangler login
-npx wrangler pages project create hookreel --production-branch main
+npx wrangler pages project create hookreel --production-branch main --force
 npx wrangler pages deploy website --project-name hookreel --branch main
 ```
 

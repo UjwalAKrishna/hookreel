@@ -306,7 +306,7 @@ The website in `website/` is static and needs no build. It is set up for Cloudfl
 
 ```sh
 npx wrangler login
-npx wrangler pages project create hookreel --production-branch main
+npx wrangler pages project create hookreel --production-branch main --force
 npx wrangler pages deploy website --project-name hookreel --branch main
 ```
 
