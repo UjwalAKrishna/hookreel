@@ -24,11 +24,6 @@ DELIVERY = NewDelivery(
 )
 
 
-@pytest.fixture
-def db(tmp_path: Path) -> Path:
-    return tmp_path / "state" / "hookreel.db"
-
-
 def test_round_trip_preserves_bytes_and_duplicate_headers(db: Path) -> None:
     with Store(db) as store:
         delivery_id = store.add(DELIVERY)
