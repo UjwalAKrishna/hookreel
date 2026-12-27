@@ -1,0 +1,19 @@
+{
+  "id": "evt_1001",
+  "type": "payment.completed",
+  "created": 1767225600,
+  "data": {
+    "payment": {
+      "id": "pay_501",
+      "amount": 4200,
+      "currency": "EUR",
+      "customer": "cus_77",
+      "discount": null,
+      "card_last4": "4242",
+      "lines": [
+        { "sku": "mug-blue", "quantity": 2, "amount": 1500 },
+        { "sku": "sticker", "quantity": 4, "amount": 300 }
+      ]
+    }
+  }
+}
