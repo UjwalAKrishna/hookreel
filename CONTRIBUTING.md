@@ -25,7 +25,8 @@ pytest
 python -m build
 ```
 
-Continuous integration runs the same checks on Linux, macOS and Windows for Python 3.10 to 3.13.
+Continuous integration runs the same checks. The tests run on Linux for Python 3.10 to 3.13, and on Windows and
+macOS for Python 3.13.
 
 ## Branches
 
