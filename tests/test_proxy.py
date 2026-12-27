@@ -202,7 +202,7 @@ def test_malformed_requests(
     with socket.create_connection(("127.0.0.1", proxy.port), timeout=10) as sock:
         sock.sendall(raw)
         reply = sock.recv(65536)
-    assert str(status).encode() in reply[:200]
+    assert reply.startswith(f"HTTP/1.1 {status} ".encode())
     assert len(proxy.log) == 1
     assert proxy.deliveries() == []
     assert send(proxy)[0].status == 200

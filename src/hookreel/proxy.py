@@ -94,6 +94,9 @@ class _RejectedError(Exception):
 
 class _ProxyHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    # The base class assumes HTTP/0.9 until it has parsed the request line, and would then
+    # reject a malformed one without sending a status line.
+    default_request_version = "HTTP/1.0"
     timeout = _CLIENT_TIMEOUT_SECONDS
     server: RecordingProxy
 
