@@ -55,6 +55,9 @@ Changelog = "https://github.com/UjwalAKrishna/hookreel/releases"
 [tool.hatch.build.targets.wheel]
 packages = ["src/hookreel"]
 
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
