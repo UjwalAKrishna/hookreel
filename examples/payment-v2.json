@@ -1,0 +1,18 @@
+{
+  "id": "evt_1002",
+  "type": "payment.completed",
+  "created": 1767312000,
+  "data": {
+    "payment": {
+      "id": "pay_502",
+      "amount": "42.00",
+      "currency": "EUR",
+      "customer": { "id": "cus_77", "country": "DE" },
+      "discount": { "code": "WINTER", "amount": "3.00" },
+      "method": { "type": "card", "last4": "4242" },
+      "lines": [
+        { "sku": "mug-blue", "quantity": 3, "amount": "15.00", "tax_rate": 0.19 }
+      ]
+    }
+  }
+}
