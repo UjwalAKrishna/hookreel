@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 64" width="348" height="64" role="img" aria-label="hookreel">
+  <title>hookreel</title>
+  <!-- One mid-tone cyan, so the mark reads on both dark and light backgrounds. -->
+  <g fill="none" stroke="#0891b2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Tape reel with the tape running off to the right -->
+    <path d="M68 57H32A25 25 0 1 1 57 32"/>
+    <!-- h o o k r e e l -->
+    <path d="M88 12V50M88 36a11 11 0 0 1 22 0V50"/>
+    <circle cx="135" cy="37.5" r="12.5"/>
+    <circle cx="173" cy="37.5" r="12.5"/>
+    <path d="M200 12V50M217 25L200 41M206 36L218 50"/>
+    <path d="M232 25V50M232 37a12 12 0 0 1 12-12h1"/>
+    <path d="M255.5 37.5H280.5A12.5 12.5 0 1 0 277 46"/>
+    <path d="M293.5 37.5H318.5A12.5 12.5 0 1 0 315 46"/>
+    <path d="M333 12V50"/>
+  </g>
+  <g fill="#0891b2">
+    <circle cx="32" cy="21" r="5"/>
+    <circle cx="22.5" cy="37.5" r="5"/>
+    <circle cx="41.5" cy="37.5" r="5"/>
+  </g>
+</svg>

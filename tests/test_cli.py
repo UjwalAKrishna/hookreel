@@ -253,3 +253,31 @@ def test_help_explains_signature_tolerance(run: Run) -> None:
     code, out, _ = run("--help")
     assert code == 0
     assert "timestamp tolerance" in " ".join(out.split())
+
+
+@pytest.mark.parametrize(
+    ("variables", "flags", "colored"),
+    [
+        ({}, [], False),
+        ({"FORCE_COLOR": "1"}, [], True),
+        ({"FORCE_COLOR": "0"}, [], False),
+        ({"FORCE_COLOR": "1", "NO_COLOR": "1"}, [], False),
+        ({"FORCE_COLOR": "1"}, ["--no-color"], False),
+    ],
+)
+def test_force_color(
+    run: Run,
+    db: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    variables: dict[str, str],
+    flags: list[str],
+    colored: bool,
+) -> None:
+    for name in ("FORCE_COLOR", "NO_COLOR"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in variables.items():
+        monkeypatch.setenv(name, value)
+    add(db, b'{"a": 1}', b'{"a": "1"}')
+    code, out, _ = run(*flags, "diff", "1", "2")
+    assert code == 1
+    assert ("\x1b[33m" in out) is colored
