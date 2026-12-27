@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hookreel: record, replay and diff webhooks locally</title>
+  <meta name="description" content="hookreel is a small local reverse proxy that records each webhook it forwards, replays any of them on demand and diffs the JSON shape of two deliveries.">
+  <link rel="canonical" href="https://hookreel.pages.dev/">
+  <meta name="theme-color" content="#0d1014" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="hookreel">
+  <meta property="og:title" content="hookreel: record, replay and diff webhooks locally">
+  <meta property="og:description" content="Record webhooks once. Replay them to your local app and see which JSON fields were added, removed or changed type.">
+  <meta property="og:url" content="https://hookreel.pages.dev/">
+  <meta property="og:image" content="https://hookreel.pages.dev/og-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Terminal output of hookreel diff showing four changed JSON types">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="hookreel: record, replay and diff webhooks locally">
+  <meta name="twitter:description" content="Record webhooks once. Replay them to your local app and see which JSON fields were added, removed or changed type.">
+  <meta name="twitter:image" content="https://hookreel.pages.dev/og-preview.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="terminal-player.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "hookreel",
+    "description": "A small local reverse proxy that records each webhook it forwards, replays any of them on demand and diffs the JSON shape of two deliveries.",
+    "url": "https://hookreel.pages.dev/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, macOS, Windows",
+    "softwareRequirements": "Python 3.10 or newer",
+    "softwareVersion": "1.0.0",
+    "license": "https://opensource.org/license/mit",
+    "sameAs": "https://github.com/UjwalAKrishna/hookreel",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top wrap">
+    <a class="brand" href="./"><img src="logo.svg" alt="hookreel" width="174" height="32"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#commands">Commands</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="https://github.com/UjwalAKrishna/hookreel">GitHub</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <h1>hookreel</h1>
+      <p class="lead">Record webhooks once, replay them to your local app, and see exactly which JSON fields changed between two deliveries.</p>
+      <div class="snippet hero-command">
+        <pre tabindex="0"><code id="hero-install">uvx hookreel listen --to http://localhost:8000</code></pre>
+        <button type="button" class="copy" data-copy="hero-install" hidden>Copy</button>
+      </div>
+      <p class="actions">
+        <a class="button primary" href="#demo">Watch the demo</a>
+        <a class="button" href="https://github.com/UjwalAKrishna/hookreel">View on GitHub</a>
+      </p>
+      <p class="note">Python 3.10 or newer. No runtime dependencies. MIT licence.</p>
+    </section>
+
+    <section id="demo" class="wrap" aria-labelledby="demo-title">
+      <h2 id="demo-title">Demo</h2>
+      <video controls muted playsinline preload="metadata" poster="poster.jpg" width="1920" height="1080" aria-label="hookreel demo: recording two webhooks, replaying one and diffing them. No sound.">
+        <source src="demo.mp4" type="video/mp4">
+        <a href="demo.mp4">Download the demo video</a>
+      </video>
+    </section>
+
+    <section class="wrap" aria-labelledby="replay-title">
+      <h2 id="replay-title">Step through the session</h2>
+      <p class="intro">This is the output of a real run against the stub receiver in <code>examples/</code>. Pick a scene.</p>
+      <div id="terminal">
+        <noscript>The terminal replay needs JavaScript. The video above shows the same session.</noscript>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="how-title">
+      <h2 id="how-title">Record, replay, diff</h2>
+      <div class="how">
+        <ol class="steps">
+          <li>
+            <h3>Record</h3>
+            <p>Start <code>hookreel listen</code> in front of your app and point a tunnel such as ngrok or cloudflared at port 4040. Each request is forwarded to the app, the app's response goes back to the sender, and both are saved to a SQLite file.</p>
+          </li>
+          <li>
+            <h3>Replay</h3>
+            <p><code>hookreel replay 14</code> sends the recorded method, path, body bytes and headers to your app again. No provider dashboard and no tunnel needed.</p>
+          </li>
+          <li>
+            <h3>Diff</h3>
+            <p><code>hookreel diff 14 19</code> compares the JSON structure of two request bodies: added, removed and changed types, listed by path.</p>
+          </li>
+        </ol>
+        <figure>
+          <svg viewBox="0 0 320 424" role="img" aria-labelledby="flow-title flow-desc">
+            <title id="flow-title">How a webhook reaches your app</title>
+            <desc id="flow-desc">The provider sends a webhook to a tunnel. The tunnel forwards it to hookreel on port 4040, which saves it to SQLite and forwards it to your app.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path class="head" d="M0 0L10 5L0 10z"/>
+              </marker>
+            </defs>
+            <rect class="box" x="70" y="8" width="180" height="56" rx="10"/>
+            <text x="160" y="42">Provider</text>
+            <line class="link" x1="160" y1="66" x2="160" y2="102" marker-end="url(#arrow)"/>
+            <rect class="box" x="70" y="108" width="180" height="56" rx="10"/>
+            <text x="160" y="133">Tunnel</text>
+            <text class="small" x="160" y="152">ngrok, cloudflared</text>
+            <line class="link" x1="160" y1="166" x2="160" y2="202" marker-end="url(#arrow)"/>
+            <rect class="box own" x="70" y="208" width="180" height="56" rx="10"/>
+            <text x="160" y="233">hookreel</text>
+            <text class="small" x="160" y="252">127.0.0.1:4040</text>
+            <line class="link" x1="120" y1="266" x2="75" y2="346" marker-end="url(#arrow)"/>
+            <line class="link" x1="200" y1="266" x2="245" y2="346" marker-end="url(#arrow)"/>
+            <rect class="box" x="4" y="354" width="142" height="62" rx="10"/>
+            <text x="75" y="382">SQLite</text>
+            <text class="small" x="75" y="402">every delivery</text>
+            <rect class="box" x="174" y="354" width="142" height="62" rx="10"/>
+            <text x="245" y="382">Your app</text>
+            <text class="small" x="245" y="402">localhost:8000</text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section id="commands" class="wrap" aria-labelledby="commands-title">
+      <h2 id="commands-title">Commands</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Command reference">
+        <table>
+          <thead>
+            <tr><th scope="col">Command</th><th scope="col">What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>listen --to URL [--port 4040] [--host 127.0.0.1]</code></td><td>Start the recording proxy.</td></tr>
+            <tr><td><code>list [--limit 20] [--json]</code></td><td>Recent deliveries, newest first.</td></tr>
+            <tr><td><code>show ID [--json]</code></td><td>Request and response of one delivery, including secret headers.</td></tr>
+            <tr><td><code>replay ID [--to URL] [--json]</code></td><td>Send a recorded request again. The default target is the original one.</td></tr>
+            <tr><td><code>diff A B [--values] [--json]</code></td><td>Compare the JSON structure of two request bodies.</td></tr>
+            <tr><td><code>clear [--yes]</code></td><td>Delete all recorded deliveries. Asks first unless <code>--yes</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Global options go before the command: <code>--db PATH</code> (default <code>.hookreel/hookreel.db</code>, or <code>HOOKREEL_DB</code>), <code>--no-color</code>, <code>--version</code>.</p>
+      <p>Exit codes: <code>0</code> success; <code>1</code> the replayed request got a non-2xx response, or <code>diff</code> found differences; <code>2</code> usage or runtime error, including a replay that got no response.</p>
+    </section>
+
+    <section id="install" class="wrap" aria-labelledby="install-title">
+      <h2 id="install-title">Install and integrate</h2>
+
+      <h3>uv or pip</h3>
+      <div class="snippet">
+        <pre tabindex="0"><code id="s-uvx">uvx hookreel listen --to http://localhost:8000</code></pre>
+        <button type="button" class="copy" data-copy="s-uvx" hidden>Copy</button>
+      </div>
+      <div class="snippet">
+        <pre tabindex="0"><code id="s-pip">pip install hookreel
+hookreel listen --to http://localhost:8000</code></pre>
+        <button type="button" class="copy" data-copy="s-pip" hidden>Copy</button>
+      </div>
+
+      <h3>Docker</h3>
+      <p>On Linux, create the directory first and run as your own user, because the container does not run as root. Your app must listen on an address the container can reach, not only 127.0.0.1.</p>
+      <div class="snippet">
+        <pre tabindex="0"><code id="s-docker">mkdir -p .hookreel
+docker run --rm -p 127.0.0.1:4040:4040 \
+  --user "$(id -u):$(id -g)" \
+  --add-host host.docker.internal:host-gateway \
+  -v "$PWD/.hookreel:/data" \
+  ghcr.io/ujwalakrishna/hookreel \
+  listen --host 0.0.0.0 --to http://host.docker.internal:8000</code></pre>
+        <button type="button" class="copy" data-copy="s-docker" hidden>Copy</button>
+      </div>
+
+      <h3>Docker Compose</h3>
+      <div class="snippet">
+        <pre tabindex="0"><code id="s-compose">services:
+  hookreel:
+    image: ghcr.io/ujwalakrishna/hookreel
+    command: ["listen", "--host", "0.0.0.0", "--to", "http://host.docker.internal:8000"]
+    ports:
+      - "127.0.0.1:4040:4040"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - hookreel-data:/data
+
+volumes:
+  hookreel-data:</code></pre>
+        <button type="button" class="copy" data-copy="s-compose" hidden>Copy</button>
+      </div>
+
+      <h3>Shape check in CI</h3>
+      <p>Post two payload files through the proxy, then let the exit code of <code>diff</code> decide the job: <code>0</code> same shape, <code>1</code> different, <code>2</code> error. No app is needed, so the proxy answers 502 and still records both requests. Run it with a new database each time.</p>
+      <div class="snippet">
+        <pre tabindex="0"><code id="s-ci">hookreel --db ci-shapes/run.db listen --to http://127.0.0.1:9 &amp;
+trap "kill $!" EXIT
+sleep 2
+for file in fixtures/expected.json fixtures/latest.json; do
+  curl -s -o /dev/null -H "Content-Type: application/json" \
+    --data-binary "@$file" http://127.0.0.1:4040/
+done
+hookreel --db ci-shapes/run.db diff 1 2</code></pre>
+        <button type="button" class="copy" data-copy="s-ci" hidden>Copy</button>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="not-title">
+      <h2 id="not-title">What it is not</h2>
+      <ul class="plain">
+        <li><strong>Not a tunnel.</strong> Put ngrok, cloudflared or similar in front to receive webhooks from the internet.</li>
+        <li><strong>Not a cloud service.</strong> There is no account, dashboard or sync. Recorded headers and bodies stay in a file on your machine.</li>
+        <li><strong>Not a signature generator.</strong> A replay sends the recorded bytes and headers, so provider signatures still verify unless your check enforces a timestamp tolerance and the delivery is older than that.</li>
+        <li><strong>Not a mock server or payload editor.</strong> It forwards and repeats what it received.</li>
+      </ul>
+    </section>
+
+    <section class="wrap cta" aria-labelledby="star-title">
+      <h2 id="star-title">Useful? Star it on GitHub</h2>
+      <p>A star helps other people find the project. Bug reports and pull requests are welcome.</p>
+      <p><a class="button primary" href="https://github.com/UjwalAKrishna/hookreel">Star hookreel on GitHub</a></p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>hookreel is released under the <a href="https://github.com/UjwalAKrishna/hookreel/blob/main/LICENSE">MIT licence</a>.</p>
+    <ul>
+      <li><a href="https://github.com/UjwalAKrishna/hookreel">Source</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/hookreel#readme">Documentation</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/hookreel/issues">Issues</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/hookreel/releases">Releases</a></li>
+    </ul>
+  </footer>
+  <p id="copy-status" class="offscreen" role="status"></p>
+</body>
+</html>
