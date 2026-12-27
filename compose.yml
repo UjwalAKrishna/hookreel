@@ -1,0 +1,16 @@
+# Records webhooks sent to http://localhost:4040 and forwards them to an app on port 8000 of the host.
+# List what arrived: docker compose exec hookreel hookreel list
+services:
+  hookreel:
+    build: .
+    image: ghcr.io/ujwalakrishna/hookreel
+    command: ["listen", "--host", "0.0.0.0", "--to", "http://host.docker.internal:8000"]
+    ports:
+      - "127.0.0.1:4040:4040"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - hookreel-data:/data
+
+volumes:
+  hookreel-data:
