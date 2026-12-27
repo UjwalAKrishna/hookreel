@@ -39,13 +39,13 @@ Global flags: `--db <path>` (default `.hookreel/hookreel.db`, env `HOOKREEL_DB`)
 | `clear [--yes]` | Delete all recorded deliveries (asks for confirmation unless `--yes`). |
 
 Exit codes: `0` success; `1` replay got a non-2xx response, or `diff` found differences; `2` usage or runtime
-error (unknown id, bad URL, body is not JSON for `diff`, database error).
+error (unknown id, bad URL, body is not JSON for `diff`, database error, or a replay that got no response).
 
 ### Proxy behaviour
 - Accepts any method and path. Reads the full body (limit 10 MB, else respond 413 and record nothing).
 - Forwards method, path, query string, body bytes and headers to `--to` (drop hop-by-hop headers and `Host`;
   set `Host` for the target; add `X-Forwarded-For` and `X-Forwarded-Host`).
-- Returns the upstream status, headers and body to the caller unchanged.
+- Returns the upstream status, headers and body to the caller unchanged. Redirects are not followed.
 - Upstream unreachable or timeout (30 s): still record the delivery with status `null` and an `error` string,
   respond 502 with a short JSON body.
 - Records after the response is known. One log line per delivery: `#14 POST /webhooks/stripe -> 200 (38 ms)`.
@@ -57,8 +57,8 @@ Table `deliveries`: `id INTEGER PRIMARY KEY AUTOINCREMENT`, `received_at` (UTC I
 (with query string), `request_headers` (JSON array of `[name, value]` pairs, order and duplicates preserved),
 `request_body` (BLOB, exact bytes), `target_url`, `response_status` (nullable), `response_headers` (JSON),
 `response_body` (BLOB), `duration_ms`, `error` (nullable), `replay_of` (nullable id).
-The database directory is created on first use together with a `.gitignore` containing `*` inside it, because
-recorded headers can contain secrets.
+The database directory is created on first use. When it is new or empty, and is not the working directory, a
+`.gitignore` containing `*` is written inside it, because recorded headers can contain secrets.
 
 ### Replay
 Sends the exact recorded bytes and headers (same header filtering as the proxy), so provider signatures still
@@ -68,16 +68,21 @@ The replay is itself recorded as a new delivery with `replay_of` set. Prints the
 ### Diff
 Both bodies must parse as JSON. Walk both documents and report, by path:
 - `added` (in b only), `removed` (in a only), `type-changed` (for example `string -> number`, `null -> object`),
-  and with `--values`, `value-changed` for scalars.
+  and with `--values`, `value-changed` for scalars, only for paths that have exactly one value on each side.
 - Paths use dots and `[]` for arrays (`data.object.lines[].amount`). Arrays are compared by the union of their
   element shapes, not by index, so a longer list is not a difference.
 Human output is a coloured list grouped by change type with a one-line summary; identical shapes print
-`No structural differences` and exit 0.
+`No structural differences` and exit 0. Colour is used on a terminal; `--no-color` and `NO_COLOR` disable it and
+`FORCE_COLOR` forces it.
 
 ### JSON output
 `list --json` returns `{ "version": 1, "deliveries": [ { "id", "received_at", "method", "path",
 "response_status", "duration_ms", "error", "replay_of", "request_bytes" } ] }`.
-`show --json` adds decoded headers and bodies (`body_text` when valid UTF-8, else `body_base64`).
+`show --json` returns `{ "version": 1, "delivery": { ... } }` with the same fields plus `target_url`,
+`request` and `response` (`null` when there was no response), each holding `headers` and `body_text` when valid
+UTF-8, else `body_base64`.
+`replay --json` returns `{ "version": 1, "id", "replay_of", "target_url", "response_status", "duration_ms",
+"error" }`.
 `diff --json` returns `{ "version": 1, "a": 14, "b": 19, "changes": [ { "path", "change", "from", "to" } ] }`.
 
 ## 5. Folder structure
@@ -100,7 +105,7 @@ website/  scripts/demo/  assets/  MARKETING/
 
 ## 6. Integration points
 - `uvx hookreel ...`, `pipx run hookreel ...`, or `pip install hookreel`.
-- Docker: `docker run --rm -p 4040:4040 -v "$PWD/.hookreel:/data" ghcr.io/ujwalakrishna/hookreel listen --host 0.0.0.0 --to http://host.docker.internal:8000`
+- Docker: `docker run --rm -p 127.0.0.1:4040:4040 -v "$PWD/.hookreel:/data" ghcr.io/ujwalakrishna/hookreel listen --host 0.0.0.0 --to http://host.docker.internal:8000`
   (image sets `HOOKREEL_DB=/data/hookreel.db`).
 - `--json` on every read command for scripting; `hookreel diff a b` as a CI check on recorded fixtures.
 
@@ -129,6 +134,6 @@ page and a Playwright recorder. Outputs: `assets/demo.mp4` (1920x1080, H.264, 30
 `assets/demo.gif` (under 5 MB), `assets/og-preview.png` (1280x640).
 
 ## 10. Definition of done
-Ruff, mypy strict, pytest and `python -m build` pass locally and in CI on Linux, macOS and Windows for Python
-3.10 to 3.13; a manual run of listen, a POST through the proxy, list, replay and diff works on this Windows
+Ruff, mypy strict, pytest and `python -m build` pass locally and in CI (Python 3.10 to 3.13 on Linux, 3.13 on
+Windows and macOS); a manual run of listen, a POST through the proxy, list, replay and diff works on this Windows
 machine; every item in sections 4-9 exists.
