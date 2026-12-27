@@ -1,0 +1,90 @@
+{
+  "product": "hookreel",
+  "tagline": "Record webhooks once. Replay and diff them locally.",
+  "install": "uvx hookreel listen --to http://localhost:8000",
+  "url": "https://hookreel.pages.dev",
+  "accent": "#22d3ee",
+  "timing": {
+    "titleMs": 3000,
+    "closingMs": 4500
+  },
+  "og": {
+    "command": "hookreel diff 1 2",
+    "text": "Type changed\n\u001b[33m  ! data.payment.amount          number -> string\u001b[0m\n\u001b[33m  ! data.payment.customer        string -> object\u001b[0m\n\u001b[33m  ! data.payment.discount        null -> object\u001b[0m\n\u001b[33m  ! data.payment.lines[].amount  number -> string\u001b[0m\n\n7 differences: 2 added, 1 removed, 4 type changed\n"
+  },
+  "scenes": [
+    {
+      "title": "Record",
+      "caption": "The proxy forwards each webhook to your app and records it.",
+      "hold": 5500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "uvx hookreel listen --to http://localhost:8000"
+        },
+        {
+          "type": "output",
+          "text": "Listening on http://127.0.0.1:4040 -> http://localhost:8000\nRecording to .hookreel\\hookreel.db (Ctrl+C to stop)\n"
+        },
+        {
+          "type": "pause",
+          "ms": 1500
+        },
+        {
+          "type": "output",
+          "text": "#1 POST /webhooks/payments -> 200 (11 ms)\n"
+        },
+        {
+          "type": "pause",
+          "ms": 1500
+        },
+        {
+          "type": "output",
+          "text": "#2 POST /webhooks/payments -> 200 (25 ms)\n"
+        }
+      ]
+    },
+    {
+      "title": "Replay",
+      "caption": "Send a recorded webhook to your app again, without opening the provider dashboard.",
+      "hold": 5000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "hookreel list"
+        },
+        {
+          "type": "output",
+          "text": "ID  RECEIVED (UTC)       METHOD  PATH                STATUS   TIME   SIZE  REPLAY OF\n 2  2026-12-27 10:53:07  POST    /webhooks/payments  200     25 ms  483 B\n 1  2026-12-27 10:53:07  POST    /webhooks/payments  200     11 ms  434 B\n"
+        },
+        {
+          "type": "pause",
+          "ms": 4500
+        },
+        {
+          "type": "command",
+          "text": "hookreel replay 1"
+        },
+        {
+          "type": "output",
+          "text": "#3 POST /webhooks/payments -> 200 (11 ms), replay of #1\n"
+        }
+      ]
+    },
+    {
+      "title": "Diff",
+      "caption": "See which JSON fields were added, removed or changed type between two deliveries.",
+      "hold": 10500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "hookreel diff 1 2"
+        },
+        {
+          "type": "output",
+          "text": "Delivery #1 -> #2\n\nAdded\n\u001b[32m  + data.payment.lines[].tax_rate  number\u001b[0m\n\u001b[32m  + data.payment.method            object\u001b[0m\n\nRemoved\n\u001b[31m  - data.payment.card_last4  string\u001b[0m\n\nType changed\n\u001b[33m  ! data.payment.amount          number -> string\u001b[0m\n\u001b[33m  ! data.payment.customer        string -> object\u001b[0m\n\u001b[33m  ! data.payment.discount        null -> object\u001b[0m\n\u001b[33m  ! data.payment.lines[].amount  number -> string\u001b[0m\n\n7 differences: 2 added, 1 removed, 4 type changed\n"
+        }
+      ]
+    }
+  ]
+}
