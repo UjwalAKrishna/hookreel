@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment files (only the example is tracked)
+.env
+.env.*
+!.env.example
+
+# hookreel local state (recorded requests may contain secrets)
+.hookreel/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*~
+
+# Tooling and generated output
+.wrangler/
+node_modules/
+scripts/demo/out/
