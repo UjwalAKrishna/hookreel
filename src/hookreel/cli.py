@@ -307,7 +307,10 @@ def _is_loopback(host: str) -> bool:
 
 
 def _use_color(args: argparse.Namespace) -> bool:
-    if args.no_color or os.environ.get("NO_COLOR") or not sys.stdout.isatty():
+    if args.no_color or os.environ.get("NO_COLOR"):
+        return False
+    forced = os.environ.get("FORCE_COLOR", "0") not in ("", "0")
+    if not forced and not sys.stdout.isatty():
         return False
     if os.name == "nt":
         # Starting a shell turns on ANSI escape processing in older Windows consoles.
