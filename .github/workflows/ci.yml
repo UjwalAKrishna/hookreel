@@ -3,16 +3,24 @@ name: CI
 on:
   pull_request:
     branches: [develop, main]
-    paths-ignore:
-      - "**/*.md"
-      - "MARKETING/**"
-      - "assets/**"
+    # README.md is part of the package and the image build, so it is checked despite the Markdown rule.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "README.md"
+      - "!MARKETING/**"
+      - "!assets/**"
+      - "!website/**"
   push:
     branches: [main]
-    paths-ignore:
-      - "**/*.md"
-      - "MARKETING/**"
-      - "assets/**"
+    # README.md is part of the package and the image build, so it is checked despite the Markdown rule.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "README.md"
+      - "!MARKETING/**"
+      - "!assets/**"
+      - "!website/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
