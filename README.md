@@ -18,6 +18,8 @@ uvx hookreel listen --to http://localhost:8000
 
 [![hookreel recording two webhooks, replaying one and diffing them](https://github.com/UjwalAKrishna/hookreel/raw/main/assets/demo.gif)](https://github.com/UjwalAKrishna/hookreel/blob/main/assets/demo.mp4)
 
+Social preview image: [assets/og-preview.png](assets/og-preview.png)
+
 Website with an interactive terminal replay: <https://hookreel.pages.dev>
 
 hookreel is a small reverse proxy that runs on your machine. It forwards each webhook to your app, returns your
